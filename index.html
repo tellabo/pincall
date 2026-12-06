@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PIN CALL (핀콜) — 퇴근 후 가장 설레는 좌표</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     body {
@@ -26,26 +27,27 @@
 </head>
 <body class="flex justify-center min-h-screen bg-[#07080A]">
 
-  <!-- 모바일 앱 컨테이너 (최대 너비 430px) -->
   <div id="app" class="w-full max-w-[430px] min-h-screen bg-[#111318] border-x border-white/5 flex flex-col relative shadow-2xl overflow-hidden">
 
-    <!-- 1. 초대 코드 게이트 모달 (초기 폐쇄형 바이럴용) -->
     <div id="inviteGate" class="fixed inset-0 z-50 bg-[#0B0D10]/95 backdrop-blur-md flex items-center justify-center p-6">
       <div class="w-full max-w-[360px] bg-[#181B22] border border-amber-500/20 rounded-2xl p-6 text-center shadow-2xl">
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-4">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-          PRIVATE BETA · 3040 직장인 라운지
+          PRIVATE BETA · 실시간 핀포인트 라운지
         </div>
         <h1 class="text-2xl font-bold tracking-tight text-white mb-1">PIN CALL <span class="text-amber-400">핀콜</span></h1>
         <p class="text-xs text-gray-400 mb-6 leading-relaxed">
-          퇴근 후 검증된 직장인 그룹끼리<br/>가장 가까운 출구 앞에서 연결되는 프라이빗 테이블
+          지금 가까운 출구 앞에서 연결되는<br/>우리만의 프라이빗 테이블 매칭
         </p>
 
         <div class="text-left mb-4">
-          <label class="block text-[11px] font-medium text-gray-400 mb-1.5">초대 코드 입력 (베타 테스트용)</label>
-          <input id="inviteCodeInput" type="text" value="GANGNAM01" placeholder="예: GANGNAM01"
-            class="w-full bg-[#101216] border border-white/10 focus:border-amber-400 rounded-xl px-4 py-3 text-sm text-white font-semibold tracking-wider uppercase outline-none transition" />
-          <p class="text-[11px] text-amber-400/80 mt-1.5">* 현재 파일럿 오픈 코드: <span class="underline font-semibold">GANGNAM01</span> 자동 입력됨</p>
+          <label class="block text-[11px] font-medium text-gray-400 mb-1.5">초대 코드 선택 (베타 테스트용)</label>
+          <select id="inviteCodeSelect"
+            class="w-full bg-[#101216] border border-white/10 focus:border-amber-400 rounded-xl px-4 py-3 text-sm text-white font-semibold outline-none transition">
+            <option value="GANGNAM01" selected>GANGNAM01 (강남·신논현 라운지)</option>
+            <option value="YEOUIDO01">YEOUIDO01 (여의도 라운지)</option>
+            <option value="EULJIRO01">EULJIRO01 (을지로·광화문 라운지)</option>
+          </select>
         </div>
 
         <button onclick="enterApp()" class="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-bold py-3.5 rounded-xl text-sm transition shadow-lg shadow-amber-500/20">
@@ -54,7 +56,6 @@
       </div>
     </div>
 
-    <!-- 상단 헤더 -->
     <header class="sticky top-0 z-20 bg-[#111318]/90 backdrop-blur-md border-b border-white/5 px-4 pt-4 pb-3">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
@@ -62,35 +63,30 @@
           <div>
             <div class="flex items-center gap-1.5">
               <span class="font-bold text-base tracking-tight text-white">PIN CALL</span>
-              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">LIVE</span>
+              <span id="dbModeBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/20">LOCAL</span>
             </div>
-            <p class="text-[11px] text-gray-400">오늘 밤 11:00 매칭 마감 · 직장인증 기반</p>
+            <p class="text-[11px] text-gray-400">오늘 밤 11:00 매칭 마감 · 80~05년생</p>
           </div>
         </div>
-        <button onclick="resetDemoData()" title="초기 샘플 데이터 복원" class="text-[11px] text-gray-400 hover:text-white bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/5">
+        <button onclick="resetDemoData()" class="text-[11px] text-gray-400 hover:text-white bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/5">
           초기화
         </button>
       </div>
 
-      <!-- 핀포인트(거점) 선택 탭 -->
-      <div id="pinTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <!-- JS로 렌더링 -->
-      </div>
+      <div id="pinTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </header>
 
-    <!-- 실시간 상권 밀도 배너 -->
     <div class="px-4 py-2.5 bg-[#161920] border-b border-white/5 flex items-center justify-between text-xs">
       <div class="flex items-center gap-2">
         <span class="relative flex h-2 w-2">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
         </span>
-        <span id="liveBannerText" class="text-gray-300 font-medium">강남역 11번 출구 반경 300m 대기 중</span>
+        <span id="liveBannerText" class="text-gray-300 font-medium">서울 핵심 3대 상권 실시간 매칭 레이더</span>
       </div>
       <span id="liveCountBadge" class="text-amber-400 font-bold">총 4팀 접속</span>
     </div>
 
-    <!-- 성별 필터 바 -->
     <div class="px-4 pt-3 pb-1 flex items-center justify-between">
       <div class="flex gap-1.5 bg-[#181B22] p-1 rounded-xl border border-white/5 text-xs">
         <button onclick="setGenderFilter('ALL')" id="filter-ALL" class="px-3 py-1.5 rounded-lg font-semibold bg-white/10 text-white transition">전체 보기</button>
@@ -100,12 +96,8 @@
       <span class="text-[11px] text-gray-500">오픈채팅형 실시간 리스트</span>
     </div>
 
-    <!-- 2. 메인 오픈채팅 리스트형 대기 팀 목록 -->
-    <main id="teamList" class="flex-1 px-4 py-3 space-y-2.5 overflow-y-auto pb-24">
-      <!-- JS로 팀 방 카드 렌더링 -->
-    </main>
+    <main id="teamList" class="flex-1 px-4 py-3 space-y-2.5 overflow-y-auto pb-24"></main>
 
-    <!-- 하단 플로팅 CTA 버튼 -->
     <div class="fixed bottom-0 w-full max-w-[430px] p-4 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/95 to-transparent z-20">
       <button onclick="openCreateModal()" class="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-bold py-3.5 rounded-2xl text-sm shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
         <span class="text-lg leading-none">+</span>
@@ -113,45 +105,40 @@
       </button>
     </div>
 
-    <!-- 3. 팀 상세 스펙 & 핀콜 제안 모달 -->
     <div id="detailModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div class="w-full max-w-[430px] bg-[#181B22] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-fade-in">
+      <div class="w-full max-w-[430px] bg-[#181B22] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
         <div class="flex items-start justify-between mb-3">
           <div>
             <div class="flex items-center gap-2 mb-1">
               <span id="modalPinBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400">📍 강남역 11번 출구</span>
               <span id="modalRatioBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/10 text-gray-200">3:3 매칭</span>
             </div>
-            <h2 id="modalTeamName" class="text-lg font-bold text-white">"여의도 탈출한 금융맨 3인방"</h2>
+            <h2 id="modalTeamName" class="text-lg font-bold text-white"></h2>
           </div>
           <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white flex items-center justify-center">✕</button>
         </div>
 
-        <p id="modalIntro" class="text-xs text-gray-300 bg-[#111318] p-3 rounded-xl border border-white/5 mb-4">
-          퇴근하고 가볍게 하이볼이나 와인 한잔하실 분들 찾습니다!
-        </p>
+        <p id="modalIntro" class="text-xs text-gray-300 bg-[#111318] p-3 rounded-xl border border-white/5 mb-4"></p>
 
-        <!-- 필수 스펙 요약표 -->
         <div class="mb-4">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-gray-300">멤버 스펙 요약 (직장인증 완료 ✓)</span>
-            <span class="text-[11px] text-emerald-400">실물 괴리 방지 검증</span>
+            <span class="text-xs font-bold text-gray-300">멤버 스펙 요약</span>
+            <span class="text-[11px] text-amber-400">생년 · 키(cm) · 체형/분위기 · 직군</span>
           </div>
-          <div id="modalMembersList" class="space-y-1.5 bg-[#111318] p-3 rounded-xl border border-white/5 text-xs">
-            <!-- JS 렌더링 -->
-          </div>
+          <div id="modalMembersList" class="space-y-1.5 bg-[#111318] p-3 rounded-xl border border-white/5 text-xs"></div>
         </div>
 
-        <!-- 무드 태그 -->
-        <div id="modalTags" class="flex flex-wrap gap-1.5 mb-5">
-          <!-- JS 렌더링 -->
-        </div>
+        <div id="modalTags" class="flex flex-wrap gap-1.5 mb-4"></div>
 
-        <!-- 제안 한마디 입력 -->
         <div class="mb-4">
-          <label class="block text-[11px] text-gray-400 mb-1">보낼 제안 메시지 (상대 팀에게 즉시 알림)</label>
-          <input id="offerMessageInput" type="text" value="안녕하세요! 저희도 지금 근처인데 출구 앞에서 뵙고 한잔할까요?"
-            class="w-full bg-[#111318] border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+          <label class="block text-[11px] text-gray-400 mb-1">보낼 제안 메시지 선택 (상대 팀에게 즉시 알림)</label>
+          <select id="offerMessageSelect"
+            class="w-full bg-[#111318] border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+            <option value="안녕하세요! 저희도 지금 근처인데 출구 앞에서 뵙고 한잔할까요?">안녕하세요! 저희도 지금 근처인데 출구 앞에서 뵙고 한잔할까요?</option>
+            <option value="분위기 너무 좋으시네요! 1차 와인·하이볼 가볍게 같이 하실래요?">분위기 너무 좋으시네요! 1차 와인·하이볼 가볍게 같이 하실래요?</option>
+            <option value="퇴근길에 딱 맞네요! 핀포인트 앞에서 10분 안에 뵐 수 있을까요?">퇴근길에 딱 맞네요! 핀포인트 앞에서 10분 안에 뵐 수 있을까요?</option>
+            <option value="매너 있게 즐겁게 대화 나누고 싶습니다. 핀콜 제안드려요!">매너 있게 즐겁게 대화 나누고 싶습니다. 핀콜 제안드려요!</option>
+          </select>
         </div>
 
         <button onclick="acceptMatchFromModal()" class="w-full bg-gradient-to-r from-amber-500 to-amber-400 text-black font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
@@ -160,7 +147,6 @@
       </div>
     </div>
 
-    <!-- 4. 우리 팀 방 만들기 모달 (성별 비대칭 필수 스펙) -->
     <div id="createModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
       <div class="w-full max-w-[430px] max-h-[92vh] overflow-y-auto bg-[#181B22] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
         <div class="flex items-center justify-between mb-4">
@@ -168,7 +154,6 @@
           <button onclick="closeCreateModal()" class="w-8 h-8 rounded-full bg-white/5 text-gray-400 hover:text-white flex items-center justify-center">✕</button>
         </div>
 
-        <!-- 성별 & 인원 선택 -->
         <div class="grid grid-cols-2 gap-2 mb-4">
           <div>
             <label class="block text-[11px] text-gray-400 mb-1">우리 팀 성별</label>
@@ -187,7 +172,6 @@
           </div>
         </div>
 
-        <!-- 핀포인트 선택 -->
         <div class="mb-4">
           <label class="block text-[11px] text-gray-400 mb-1">만남의 장소 (핀포인트 거점)</label>
           <select id="createPin" class="w-full bg-[#111318] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
@@ -197,34 +181,27 @@
           </select>
         </div>
 
-        <!-- 팀명 네이밍 + 추천 버튼 -->
         <div class="mb-4">
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-[11px] text-gray-400">우리 팀 이름 (최대 12자)</label>
-            <button type="button" onclick="generateRandomTeamName()" class="text-[11px] text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1">
-              <span>🎲 추천 팀명 자동생성</span>
-            </button>
-          </div>
-          <input id="createTeamName" type="text" maxlength="14" placeholder="예: 여의도 야근탈출러들"
-            class="w-full bg-[#111318] border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-white font-semibold outline-none" />
+          <label class="block text-[11px] text-gray-400 mb-1">우리 팀 이름 선택</label>
+          <select id="createTeamNameSelect" class="w-full bg-[#111318] border border-white/10 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-white font-semibold outline-none"></select>
         </div>
 
-        <!-- 성별 비대칭 필수 스펙 입력 영역 -->
         <div class="mb-4">
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[11px] font-bold text-gray-300">멤버별 필수 스펙 입력</label>
-            <span id="specGuideText" class="text-[10px] text-blue-400">남성 필수: 생년 · 키(cm) · 체형 · 직군</span>
+            <label class="text-[11px] font-bold text-gray-300">멤버별 필수 스펙 선택 (80~05년생 · 1cm 단위)</label>
+            <span id="specGuideText" class="text-[10px] text-blue-400">남성: 생년 · 키(1cm) · 체형 · 직군</span>
           </div>
-          <div id="memberInputsContainer" class="space-y-2">
-            <!-- JS 동적 렌더링 -->
-          </div>
+          <div id="memberInputsContainer" class="space-y-2"></div>
         </div>
 
-        <!-- 한 줄 인사 & 무드 -->
         <div class="mb-5">
-          <label class="block text-[11px] text-gray-400 mb-1">한 줄 소개 및 선호 주종</label>
-          <input id="createIntro" type="text" value="퇴근하고 분위기 좋은 곳에서 가볍게 하이볼 한잔해요!"
-            class="w-full bg-[#111318] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+          <label class="block text-[11px] text-gray-400 mb-1">한 줄 소개 및 선호 분위기 선택</label>
+          <select id="createIntroSelect" class="w-full bg-[#111318] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+            <option value="퇴근하고 분위기 좋은 곳에서 가볍게 하이볼 한잔해요!">퇴근하고 분위기 좋은 곳에서 가볍게 하이볼 한잔해요!</option>
+            <option value="와인이나 사케 곁들이며 조용하고 매너 있게 대화 나누고 싶어요.">와인이나 사케 곁들이며 조용하고 매너 있게 대화 나누고 싶어요.</option>
+            <option value="칼퇴 기념 맛있는 안주에 유쾌하고 텐션 좋게 한잔하실 분!">칼퇴 기념 맛있는 안주에 유쾌하고 텐션 좋게 한잔하실 분!</option>
+            <option value="1차 깔끔하게 즐기고 대화 잘 맞으면 자연스럽게 이어가요.">1차 깔끔하게 즐기고 대화 잘 맞으면 자연스럽게 이어가요.</option>
+          </select>
         </div>
 
         <button onclick="submitNewTeam()" class="w-full bg-gradient-to-r from-amber-500 to-amber-400 text-black font-bold py-3.5 rounded-xl text-sm shadow-lg">
@@ -233,47 +210,41 @@
       </div>
     </div>
 
-    <!-- 5. 매칭 성사 후 카카오 단톡방 + 050 안심 통화 화면 -->
     <div id="chatRoomModal" class="hidden fixed inset-0 z-50 bg-[#111318] flex flex-col max-w-[430px] mx-auto">
-      <!-- 단톡방 상단 바 -->
       <div class="bg-[#181B22] border-b border-white/10 px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <button onclick="closeChatRoom()" class="text-gray-400 hover:text-white text-lg">←</button>
           <div>
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-bold text-amber-400">MATCHED</span>
-              <h3 id="chatRoomTitle" class="text-sm font-bold text-white truncate max-w-[170px]">여의도 탈출한 금융맨 3인방</h3>
+              <h3 id="chatRoomTitle" class="text-sm font-bold text-white truncate max-w-[170px]"></h3>
             </div>
-            <p id="chatPinInfo" class="text-[11px] text-gray-400">📍 강남역 11번 출구 · 조우 제한시간 <span id="countdownTimer" class="text-rose-400 font-bold">19:59</span></p>
+            <p id="chatPinInfo" class="text-[11px] text-gray-400"></p>
           </div>
         </div>
-        <!-- 050 대표자 안심 통화 버튼 -->
         <button onclick="startSafeCall()" class="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 animate-pulse">
           <span>📞</span>
           <span>안심 통화</span>
         </button>
       </div>
 
-      <!-- 공지 배너 -->
-      <div class="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-[11px] text-amber-300 flex items-center justify-between">
+      <div class="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-[11px] text-amber-300">
         <span>💡 출구 도착 3분 전, 상단 <b>[안심 통화]</b>로 위치를 맞추면 노쇼 없이 바로 만납니다.</span>
       </div>
 
-      <!-- 채팅 메시지 영역 -->
-      <div id="chatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-[#0D0F13]">
-        <!-- JS 렌더링 -->
-      </div>
+      <div id="chatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-[#0D0F13]"></div>
 
-      <!-- 메시지 입력창 -->
       <div class="p-3 bg-[#181B22] border-t border-white/10 flex gap-2">
-        <input id="chatInput" type="text" placeholder="메시지를 입력하세요 (예: 저희 지금 출구 앞 올리브영 옆이에요!)"
-          onkeypress="if(event.key==='Enter') sendChatMessage()"
-          class="flex-1 bg-[#111318] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
-        <button onclick="sendChatMessage()" class="bg-amber-400 text-black font-bold px-4 py-2.5 rounded-xl text-xs">전송</button>
+        <select id="quickChatSelect" class="flex-1 bg-[#111318] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+          <option value="저희 지금 핀포인트 출구 앞에 도착했어요!">저희 지금 핀포인트 출구 앞에 도착했어요!</option>
+          <option value="5분 안에 도착합니다! 잠시만 기다려 주세요.">5분 안에 도착합니다! 잠시만 기다려 주세요.</option>
+          <option value="상단 [안심 통화]로 잠깐 목소리 듣고 위치 맞출까요?">상단 [안심 통화]로 잠깐 목소리 듣고 위치 맞출까요?</option>
+          <option value="근처 조용한 와인·하이볼 바 한 곳 알아뒀습니다!">근처 조용한 와인·하이볼 바 한 곳 알아뒀습니다!</option>
+        </select>
+        <button onclick="sendChatMessage()" class="bg-amber-400 text-black font-bold px-4 py-2.5 rounded-xl text-xs whitespace-nowrap">전송</button>
       </div>
     </div>
 
-    <!-- 6. 050 대표자 안심 통화 오버레이 -->
     <div id="safeCallOverlay" class="hidden fixed inset-0 z-50 bg-[#090B0E]/95 backdrop-blur-xl flex flex-col items-center justify-between py-16 px-6 max-w-[430px] mx-auto">
       <div class="text-center">
         <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold mb-3">
@@ -304,35 +275,51 @@
   </div>
 
   <script>
-    // 초기 핀포인트 목록
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     const PINS = ['전체 상권', '강남역 11번 출구', '여의도역 3번 출구', '을지로3가역 11번 출구'];
     let currentPin = '전체 상권';
     let currentGenderFilter = 'ALL';
     let createGender = 'M';
     let selectedTeam = null;
+    let activeRoomId = null;
     let timerInterval = null;
+    let chatSubscription = null;
 
-    // 추천 팀명 풀
-    const SAMPLE_TEAM_NAMES = {
-      M: ['여의도 탈출한 금융맨', '판교 개발자 3인방', '오늘만 칼퇴족', '와인마시는 전문직', '강남 하이볼 클럽', '조용한 위스키파'],
-      F: ['퇴근후 와인한잔', '성수동 감성크루', '칼퇴기념 샴페인', '미식가 직장인들', '분위기좋은 3인방', '하이볼 러버들']
+    const BIRTH_YEARS = [
+      '80년생','81년생','82년생','83년생','84년생','85년생','86년생','87년생','88년생','89년생',
+      '90년생','91년생','92년생','93년생','94년생','95년생','96년생','97년생','98년생','99년생',
+      '00년생','01년생','02년생','03년생','04년생','05년생'
+    ];
+    const MALE_HEIGHTS = Array.from({ length: 36 }, (_, idx) => `${160 + idx}cm`);
+    const FEMALE_HEIGHTS = Array.from({ length: 35 }, (_, idx) => `${148 + idx}cm`);
+    const MALE_BODIES = ['운동함', '슬림', '보통', '듬직함'];
+    const FEMALE_VIBES = ['슬림', '아담함', '비율좋음', '건강미'];
+    const JOBS = ['금융/증권', 'IT/개발', '대기업', '전문직', '사업/자영업', '공기업/기타'];
+
+    const TEAM_NAME_OPTIONS = {
+      M: ['여의도 탈출한 금융맨', '판교 개발자 크루', '오늘만 칼퇴 직장인', '와인마시는 전문직 팀', '강남 하이볼 라운지', '조용한 위스키 모임'],
+      F: ['퇴근후 와인한잔', '성수동 감성크루', '칼퇴기념 샴페인', '미식가 직장인들', '분위기좋은 모임', '하이볼 러버즈']
     };
 
-    // 초기 시드 데이터 (유령 앱 방지 및 즉각 테스트용)
     const INITIAL_TEAMS = [
       {
         id: 't1',
         pin: '강남역 11번 출구',
         gender: 'M',
         ratio: 3,
-        name: '여의도 탈출한 금융맨 3인방',
+        name: '여의도 탈출한 금융맨 (3:3)',
         timeAgo: '방금 전',
-        intro: '여의도 증권사·회계법인 동기들입니다. 강남역 근처 조용한 이자카야나 와인바에서 1차 같이 하실 분!',
-        tags: ['#직장인증✓', '#와인·하이볼', '#매너대화', '#1차우리가쏨'],
+        intro: '퇴근하고 분위기 좋은 곳에서 가볍게 하이볼 한잔해요!',
+        tags: ['#와인·하이볼', '#매너대화', '#1차우리가쏨'],
         members: [
-          { birth: '90년생', spec1: '181cm', spec2: '운동함', job: '증권사 IB' },
-          { birth: '91년생', spec1: '176cm', spec2: '슬림', job: '자산운용' },
-          { birth: '91년생', spec1: '175cm', spec2: '보통', job: '회계법인' }
+          { birth: '90년생', spec1: '181cm', spec2: '운동함', job: '금융/증권' },
+          { birth: '91년생', spec1: '177cm', spec2: '슬림', job: '금융/증권' },
+          { birth: '92년생', spec1: '175cm', spec2: '보통', job: '전문직' }
         ]
       },
       {
@@ -340,14 +327,14 @@
         pin: '강남역 11번 출구',
         gender: 'F',
         ratio: 3,
-        name: '퇴근후 하이볼 한잔해요',
+        name: '퇴근후 와인한잔 (3:3)',
         timeAgo: '2분 전',
-        intro: '강남권 IT·패션 MD 직장인 3명이에요! 너무 시끄러운 곳 말고 대화 잘 통하는 분들과 기분 좋게 한잔하고 싶어요.',
-        tags: ['#직장인증✓', '#하이볼·다이닝', '#분위기좋음', '#텐션적당'],
+        intro: '와인이나 사케 곁들이며 조용하고 매너 있게 대화 나누고 싶어요.',
+        tags: ['#하이볼·다이닝', '#분위기좋음', '#텐션적당'],
         members: [
-          { birth: '93년생', spec1: '165전후', spec2: '슬림', job: '패션 MD' },
-          { birth: '94년생', spec1: '160초반', spec2: '아담함', job: 'IT 서비스기획' },
-          { birth: '94년생', spec1: '170이상', spec2: '비율좋음', job: '마케터' }
+          { birth: '93년생', spec1: '164cm', spec2: '슬림', job: '대기업' },
+          { birth: '95년생', spec1: '159cm', spec2: '아담함', job: 'IT/개발' },
+          { birth: '94년생', spec1: '168cm', spec2: '비율좋음', job: '대기업' }
         ]
       },
       {
@@ -355,13 +342,13 @@
         pin: '여의도역 3번 출구',
         gender: 'F',
         ratio: 2,
-        name: 'IFC몰 앞 칼퇴 듀오',
+        name: '칼퇴기념 샴페인 (2:2)',
         timeAgo: '5분 전',
-        intro: '여의도 금융권 재직 중인 친구 둘입니다. 퇴근하고 바로 와인 한 병 가볍게 비우실 2:2 매너 팀 찾아요!',
-        tags: ['#직장인증✓', '#와인바선호', '#깔끔한스타일'],
+        intro: '1차 깔끔하게 즐기고 대화 잘 맞으면 자연스럽게 이어가요.',
+        tags: ['#와인바선호', '#깔끔한스타일'],
         members: [
-          { birth: '92년생', spec1: '165전후', spec2: '슬림', job: '은행 본점' },
-          { birth: '93년생', spec1: '165전후', spec2: '건강미', job: '외국계 금융' }
+          { birth: '92년생', spec1: '166cm', spec2: '슬림', job: '금융/증권' },
+          { birth: '93년생', spec1: '162cm', spec2: '건강미', job: '금융/증권' }
         ]
       },
       {
@@ -369,38 +356,102 @@
         pin: '을지로3가역 11번 출구',
         gender: 'M',
         ratio: 2,
-        name: '광화문 대기업 듀오',
+        name: '오늘만 칼퇴 직장인 (2:2)',
         timeAgo: '8분 전',
-        intro: '광화문에서 퇴근하고 힙지로 넘어왔습니다. 맛있는 안주에 소주나 하이볼 기울이며 유쾌하게 대화하실 분들 환영합니다.',
-        tags: ['#직장인증✓', '#힙지로맛집', '#유쾌한분위기'],
+        intro: '칼퇴 기념 맛있는 안주에 유쾌하고 텐션 좋게 한잔하실 분!',
+        tags: ['#힙지로맛집', '#유쾌한분위기'],
         members: [
-          { birth: '89년생', spec1: '179cm', spec2: '듬직함', job: '대기업 전략기획' },
-          { birth: '91년생', spec1: '177cm', spec2: '운동함', job: '공기업' }
+          { birth: '89년생', spec1: '179cm', spec2: '듬직함', job: '대기업' },
+          { birth: '91년생', spec1: '176cm', spec2: '운동함', job: '공기업/기타' }
         ]
       }
     ];
 
-    let teams = JSON.parse(localStorage.getItem('pincall_teams')) || INITIAL_TEAMS;
+    let teams = JSON.parse(localStorage.getItem('pincall_teams_v5')) || INITIAL_TEAMS;
 
-    function saveTeams() {
-      localStorage.setItem('pincall_teams', JSON.stringify(teams));
+    function formatTimeAgo(isoStr) {
+      if (!isoStr) return '방금 전';
+      const diffMin = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 60000));
+      if (diffMin < 1) return '방금 전';
+      if (diffMin < 60) return `${diffMin}분 전`;
+      return `${Math.floor(diffMin / 60)}시간 전`;
     }
 
-    function resetDemoData() {
-      teams = [...INITIAL_TEAMS];
-      saveTeams();
-      renderAll();
-      alert('초기 샘플 데이터로 복원되었습니다.');
+    function updateModeBadge() {
+      const badge = document.getElementById('dbModeBadge');
+      if (supabaseClient) {
+        badge.textContent = 'DB LIVE';
+        badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/20';
+      } else {
+        badge.textContent = 'LOCAL';
+        badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/20';
+      }
     }
 
-    function enterApp() {
-      const code = document.getElementById('inviteCodeInput').value.trim();
-      if (!code) {
-        alert('초대 코드를 입력해주세요. (예: GANGNAM01)');
+    async function loadTeams() {
+      if (!supabaseClient) {
+        teams = JSON.parse(localStorage.getItem('pincall_teams_v5')) || INITIAL_TEAMS;
+        renderAll();
         return;
       }
-      document.getElementById('inviteGate').classList.add('hidden');
+      const { data, error } = await supabaseClient
+        .from('teams')
+        .select('*')
+        .eq('status', 'WAITING')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        teams = data.map(row => ({
+          id: row.id,
+          pin: row.pin,
+          gender: row.gender,
+          ratio: row.ratio,
+          name: row.name,
+          timeAgo: formatTimeAgo(row.created_at),
+          intro: row.intro,
+          tags: Array.isArray(row.tags) ? row.tags : ['#신규등록'],
+          members: Array.isArray(row.members) ? row.members : []
+        }));
+        renderAll();
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('public:teams')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'teams' }, () => {
+          loadTeams();
+        })
+        .subscribe();
+    }
+
+    function saveTeamsLocal() {
+      localStorage.setItem('pincall_teams_v5', JSON.stringify(teams));
+    }
+
+    async function resetDemoData() {
+      if (supabaseClient) {
+        await supabaseClient.from('teams').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+        const rows = INITIAL_TEAMS.map(({ pin, gender, ratio, name, intro, tags, members }) => ({
+          pin, gender, ratio, name, intro, tags, members, status: 'WAITING'
+        }));
+        await supabaseClient.from('teams').insert(rows);
+        await loadTeams();
+        alert('DB 샘플 데이터가 초기화되었습니다.');
+        return;
+      }
+      teams = [...INITIAL_TEAMS];
+      saveTeamsLocal();
       renderAll();
+      alert('로컬 샘플 데이터로 복원되었습니다.');
+    }
+
+    async function enterApp() {
+      document.getElementById('inviteGate').classList.add('hidden');
+      updateModeBadge();
+      await loadTeams();
+      subscribeRealtime();
     }
 
     function renderPinTabs() {
@@ -429,11 +480,9 @@
       currentGenderFilter = gender;
       ['ALL', 'F', 'M'].forEach(g => {
         const el = document.getElementById(`filter-${g}`);
-        if (g === gender) {
-          el.className = 'px-3 py-1.5 rounded-lg font-semibold bg-white/10 text-white transition';
-        } else {
-          el.className = 'px-3 py-1.5 rounded-lg font-medium text-gray-400 hover:text-white transition';
-        }
+        el.className = g === gender
+          ? 'px-3 py-1.5 rounded-lg font-semibold bg-white/10 text-white transition'
+          : 'px-3 py-1.5 rounded-lg font-medium text-gray-400 hover:text-white transition';
       });
       renderTeamList();
     }
@@ -466,7 +515,7 @@
           ? 'bg-blue-500/15 text-blue-400 border-blue-500/20'
           : 'bg-rose-500/15 text-rose-400 border-rose-500/20';
         const genderLabel = isMale ? `남성 ${team.ratio}:${team.ratio}` : `여성 ${team.ratio}:${team.ratio}`;
-        const specSummary = team.members.map(m => `${m.birth.replace('년생','')}·${m.spec1}`).join(' / ');
+        const specSummary = team.members.map(m => `${m.birth}·${m.spec1}`).join(' / ');
 
         return `
           <div onclick="openDetailModal('${team.id}')"
@@ -481,7 +530,6 @@
 
             <div class="flex items-center justify-between mb-1.5">
               <h3 class="text-[15px] font-bold text-white tracking-tight">"${team.name}"</h3>
-              <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded font-medium">직장인증✓</span>
             </div>
 
             <p class="text-xs text-gray-400 line-clamp-1 mb-2.5">${team.intro}</p>
@@ -496,7 +544,7 @@
     }
 
     function openDetailModal(teamId) {
-      selectedTeam = teams.find(t => t.id === teamId);
+      selectedTeam = teams.find(t => String(t.id) === String(teamId));
       if (!selectedTeam) return;
 
       document.getElementById('modalPinBadge').textContent = `📍 ${selectedTeam.pin}`;
@@ -522,10 +570,13 @@
       document.getElementById('detailModal').classList.add('hidden');
     }
 
-    // 방 만들기 관련 로직
+    function buildOptions(list, defaultVal) {
+      return list.map(item => `<option value="${item}" ${item === defaultVal ? 'selected' : ''}>${item}</option>`).join('');
+    }
+
     function openCreateModal() {
       document.getElementById('createModal').classList.remove('hidden');
-      generateRandomTeamName();
+      renderTeamNameSelect();
       renderMemberInputs();
     }
 
@@ -542,25 +593,32 @@
       if (g === 'M') {
         btnM.className = 'py-2 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30';
         btnF.className = 'py-2 rounded-lg text-xs font-medium text-gray-400';
-        guide.textContent = '남성 필수: 생년 · 키(cm) · 체형 · 직군';
+        guide.textContent = '남성: 생년 · 키(1cm) · 체형 · 직군';
         guide.className = 'text-[10px] text-blue-400';
       } else {
         btnF.className = 'py-2 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30';
         btnM.className = 'py-2 rounded-lg text-xs font-medium text-gray-400';
-        guide.textContent = '여성 필수: 생년 · 키 구간 · 분위기(체중 비공개) · 직군';
+        guide.textContent = '여성: 생년 · 키(1cm) · 분위기 · 직군';
         guide.className = 'text-[10px] text-rose-400';
       }
-      generateRandomTeamName();
+      renderTeamNameSelect();
       renderMemberInputs();
     }
 
-    function generateRandomTeamName() {
-      const pool = SAMPLE_TEAM_NAMES[createGender];
-      const randomName = pool[Math.floor(Math.random() * pool.length)];
-      document.getElementById('createTeamName').value = randomName;
+    function renderTeamNameSelect() {
+      const ratio = document.getElementById('createRatio').value;
+      const selectEl = document.getElementById('createTeamNameSelect');
+      const baseList = TEAM_NAME_OPTIONS[createGender];
+      selectEl.innerHTML = baseList
+        .map((base, idx) => {
+          const label = `${base} (${ratio}:${ratio})`;
+          return `<option value="${label}" ${idx === 0 ? 'selected' : ''}>${label}</option>`;
+        })
+        .join('');
     }
 
     function renderMemberInputs() {
+      renderTeamNameSelect();
       const count = parseInt(document.getElementById('createRatio').value, 10);
       const container = document.getElementById('memberInputsContainer');
       let html = '';
@@ -569,33 +627,35 @@
         if (createGender === 'M') {
           html += `
             <div class="grid grid-cols-4 gap-1.5 bg-[#111318] p-2 rounded-xl border border-white/5 text-xs">
-              <input type="text" id="m_birth_${i}" value="${89 + i}년생" placeholder="생년" class="bg-[#181B22] rounded-lg px-2 py-1.5 text-white outline-none text-center" />
-              <input type="text" id="m_spec1_${i}" value="${175 + i * 2}cm" placeholder="키(cm)" class="bg-[#181B22] rounded-lg px-2 py-1.5 text-white outline-none text-center" />
-              <select id="m_spec2_${i}" class="bg-[#181B22] rounded-lg px-1.5 py-1.5 text-amber-300 outline-none">
-                <option value="운동함">운동함</option>
-                <option value="슬림">슬림</option>
-                <option value="보통">보통</option>
-                <option value="듬직함">듬직함</option>
+              <select id="m_birth_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-white outline-none">
+                ${buildOptions(BIRTH_YEARS, `${89 + i}년생`)}
               </select>
-              <input type="text" id="m_job_${i}" value="대기업" placeholder="직군" class="bg-[#181B22] rounded-lg px-2 py-1.5 text-white outline-none text-center" />
+              <select id="m_spec1_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-white outline-none">
+                ${buildOptions(MALE_HEIGHTS, `${175 + i * 2}cm`)}
+              </select>
+              <select id="m_spec2_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-amber-300 outline-none">
+                ${buildOptions(MALE_BODIES, MALE_BODIES[(i - 1) % MALE_BODIES.length])}
+              </select>
+              <select id="m_job_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-white outline-none">
+                ${buildOptions(JOBS, JOBS[(i - 1) % JOBS.length])}
+              </select>
             </div>
           `;
         } else {
           html += `
             <div class="grid grid-cols-4 gap-1.5 bg-[#111318] p-2 rounded-xl border border-white/5 text-xs">
-              <input type="text" id="m_birth_${i}" value="${92 + i}년생" placeholder="생년" class="bg-[#181B22] rounded-lg px-2 py-1.5 text-white outline-none text-center" />
+              <select id="m_birth_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-white outline-none">
+                ${buildOptions(BIRTH_YEARS, `${92 + i}년생`)}
+              </select>
               <select id="m_spec1_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-white outline-none">
-                <option value="160초반">160초반</option>
-                <option value="165전후" selected>165전후</option>
-                <option value="170이상">170이상</option>
+                ${buildOptions(FEMALE_HEIGHTS, `${161 + i * 2}cm`)}
               </select>
-              <select id="m_spec2_${i}" class="bg-[#181B22] rounded-lg px-1.5 py-1.5 text-rose-300 outline-none">
-                <option value="슬림">슬림</option>
-                <option value="아담함">아담함</option>
-                <option value="비율좋음">비율좋음</option>
-                <option value="건강미">건강미</option>
+              <select id="m_spec2_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-rose-300 outline-none">
+                ${buildOptions(FEMALE_VIBES, FEMALE_VIBES[(i - 1) % FEMALE_VIBES.length])}
               </select>
-              <input type="text" id="m_job_${i}" value="IT기획" placeholder="직군" class="bg-[#181B22] rounded-lg px-2 py-1.5 text-white outline-none text-center" />
+              <select id="m_job_${i}" class="bg-[#181B22] rounded-lg px-1 py-1.5 text-white outline-none">
+                ${buildOptions(JOBS, JOBS[(i + 1) % JOBS.length])}
+              </select>
             </div>
           `;
         }
@@ -603,11 +663,11 @@
       container.innerHTML = html;
     }
 
-    function submitNewTeam() {
+    async function submitNewTeam() {
       const ratio = parseInt(document.getElementById('createRatio').value, 10);
       const pin = document.getElementById('createPin').value;
-      const name = document.getElementById('createTeamName').value.trim() || '퇴근후 한잔팀';
-      const intro = document.getElementById('createIntro').value.trim();
+      const name = document.getElementById('createTeamNameSelect').value;
+      const intro = document.getElementById('createIntroSelect').value;
 
       const members = [];
       for (let i = 1; i <= ratio; i++) {
@@ -619,31 +679,67 @@
         });
       }
 
-      const newTeam = {
-        id: 't_' + Date.now(),
+      const payload = {
         pin,
         gender: createGender,
         ratio,
         name,
-        timeAgo: '방금 전',
         intro,
-        tags: ['#직장인증✓', '#신규등록', '#매너필수'],
+        tags: ['#신규등록', '#매너필수'],
         members
       };
 
-      teams.unshift(newTeam);
-      saveTeams();
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('teams').insert({ ...payload, status: 'WAITING' });
+        if (error) {
+          alert('DB 등록 중 오류가 발생했습니다: ' + error.message);
+          return;
+        }
+        closeCreateModal();
+        currentPin = '전체 상권';
+        await loadTeams();
+        return;
+      }
+
+      teams.unshift({ id: 't_' + Date.now(), timeAgo: '방금 전', ...payload });
+      saveTeamsLocal();
       closeCreateModal();
       currentPin = '전체 상권';
       renderAll();
     }
 
-    // 매칭 성사 및 단톡방 이동
-    function acceptMatchFromModal() {
+    function renderChatBubble(msg, isMine, senderLabel) {
+      const chatBox = document.getElementById('chatMessages');
+      if (isMine) {
+        chatBox.innerHTML += `
+          <div class="flex justify-end">
+            <div class="bg-amber-400 text-black rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[78%] text-xs font-medium shadow">
+              ${msg}
+            </div>
+          </div>
+        `;
+      } else {
+        chatBox.innerHTML += `
+          <div class="flex items-start gap-2">
+            <div class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-amber-400">상대</div>
+            <div>
+              <span class="text-[10px] text-gray-400 block mb-1">${senderLabel}</span>
+              <div class="bg-[#1E222B] text-gray-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[82%] text-xs leading-relaxed border border-white/5">
+                ${msg}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function acceptMatchFromModal() {
       if (!selectedTeam) return;
-      const offerMsg = document.getElementById('offerMessageInput').value.trim();
+      const offerMsg = document.getElementById('offerMessageSelect').value;
       closeDetailModal();
 
+      activeRoomId = `room_${selectedTeam.id}`;
       document.getElementById('chatRoomTitle').textContent = selectedTeam.name;
       document.getElementById('chatPinInfo').innerHTML = `📍 ${selectedTeam.pin} · 조우 제한시간 <span id="countdownTimer" class="text-rose-400 font-bold">19:59</span>`;
 
@@ -654,46 +750,87 @@
             🎉 <b>"${selectedTeam.name}"</b> 팀과 핀콜 매칭이 성사되었습니다!
           </span>
         </div>
-        <div class="flex justify-end">
-          <div class="bg-amber-400 text-black rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[78%] text-xs font-medium shadow">
-            ${offerMsg}
-          </div>
-        </div>
-        <div class="flex items-start gap-2">
-          <div class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-amber-400">상대</div>
-          <div>
-            <span class="text-[10px] text-gray-400 block mb-1">${selectedTeam.name} 대표</span>
-            <div class="bg-[#1E222B] text-gray-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[82%] text-xs leading-relaxed border border-white/5">
-              반갑습니다! 저희도 지금 ${selectedTeam.pin} 바로 근처예요. 상단 <b>[안심 통화]</b>로 잠깐 통화하고 정확한 위치 맞출까요? 😊
-            </div>
-          </div>
-        </div>
       `;
+
+      if (supabaseClient) {
+        await supabaseClient.from('offers').insert({
+          to_team_id: selectedTeam.id,
+          message: offerMsg,
+          status: 'ACCEPTED'
+        });
+
+        const { data: existingMsgs } = await supabaseClient
+          .from('chat_messages')
+          .select('*')
+          .eq('room_id', activeRoomId)
+          .order('created_at', { ascending: true });
+
+        if (!existingMsgs || existingMsgs.length === 0) {
+          await supabaseClient.from('chat_messages').insert([
+            { room_id: activeRoomId, sender_label: '내 팀', message: offerMsg, is_mine: true },
+            {
+              room_id: activeRoomId,
+              sender_label: `${selectedTeam.name} 대표`,
+              message: `반갑습니다! 저희도 지금 ${selectedTeam.pin} 바로 근처예요. 상단 [안심 통화]로 잠깐 통화하고 위치 맞출까요?`,
+              is_mine: false
+            }
+          ]);
+        }
+
+        const { data: allMsgs } = await supabaseClient
+          .from('chat_messages')
+          .select('*')
+          .eq('room_id', activeRoomId)
+          .order('created_at', { ascending: true });
+
+        (allMsgs || []).forEach(m => renderChatBubble(m.message, m.is_mine, m.sender_label));
+
+        if (chatSubscription) await supabaseClient.removeChannel(chatSubscription);
+        chatSubscription = supabaseClient
+          .channel(`chat:${activeRoomId}`)
+          .on('postgres_changes', {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'chat_messages',
+            filter: `room_id=eq.${activeRoomId}`
+          }, payload => {
+            const row = payload.new;
+            renderChatBubble(row.message, row.is_mine, row.sender_label);
+          })
+          .subscribe();
+      } else {
+        renderChatBubble(offerMsg, true, '내 팀');
+        renderChatBubble(`반갑습니다! 저희도 지금 ${selectedTeam.pin} 바로 근처예요. 상단 <b>[안심 통화]</b>로 잠깐 통화하고 정확한 위치 맞출까요? 😊`, false, `${selectedTeam.name} 대표`);
+      }
 
       document.getElementById('chatRoomModal').classList.remove('hidden');
       startCountdown(1200);
     }
 
-    function sendChatMessage() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
+    async function sendChatMessage() {
+      const select = document.getElementById('quickChatSelect');
+      const text = select.value;
       if (!text) return;
 
-      const chatBox = document.getElementById('chatMessages');
-      chatBox.innerHTML += `
-        <div class="flex justify-end">
-          <div class="bg-amber-400 text-black rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[78%] text-xs font-medium shadow">
-            ${text}
-          </div>
-        </div>
-      `;
-      input.value = '';
-      chatBox.scrollTop = chatBox.scrollHeight;
+      if (supabaseClient && activeRoomId) {
+        await supabaseClient.from('chat_messages').insert({
+          room_id: activeRoomId,
+          sender_label: '내 팀',
+          message: text,
+          is_mine: true
+        });
+        return;
+      }
+      renderChatBubble(text, true, '내 팀');
     }
 
-    function closeChatRoom() {
+    async function closeChatRoom() {
       document.getElementById('chatRoomModal').classList.add('hidden');
       if (timerInterval) clearInterval(timerInterval);
+      if (supabaseClient && chatSubscription) {
+        await supabaseClient.removeChannel(chatSubscription);
+        chatSubscription = null;
+      }
     }
 
     function startCountdown(seconds) {
@@ -712,7 +849,6 @@
       }, 1000);
     }
 
-    // 050 안심 통화 시뮬레이션
     function startSafeCall() {
       document.getElementById('callTargetName').textContent = `${selectedTeam ? selectedTeam.name : '상대 팀'} 대표자`;
       document.getElementById('callStatusText').textContent = '050 안심 번호로 연결 중...';
@@ -732,7 +868,7 @@
       renderTeamList();
     }
 
-    // 초기 렌더링
+    updateModeBadge();
     renderAll();
   </script>
 </body>
