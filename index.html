@@ -115,7 +115,7 @@
       <div class="pt-4 flex items-center justify-between">
         <span class="inline-flex items-center gap-1.5 text-[10px] font-vice font-extrabold tracking-[0.2em] uppercase text-pink-300/90">
           <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-ping"></span>
-          SEOUL NIGHTS
+          THE SEOUL
         </span>
         <span class="text-[10px] font-vice font-bold tracking-widest uppercase text-purple-300/50">12 STATIONS</span>
       </div>
@@ -136,7 +136,7 @@
       <!-- Bottom Sleek Pass Selector & CTA -->
       <div class="pb-3 space-y-3">
         <div>
-          <label class="block text-[10px] font-vice font-bold tracking-[0.16em] uppercase text-pink-300/80 mb-1.5 pl-1">STATION PINPOINT</label>
+          <label class="block text-[10px] font-vice font-bold tracking-[0.16em] uppercase text-pink-300/80 mb-1.5 pl-1">YOUR ACCESS</label>
           <select id="inviteStationSelect"
             class="w-full bg-[#130826] border border-fuchsia-500/35 focus:border-pink-400 rounded-2xl px-4 py-3.5 text-xs text-white font-semibold outline-none transition">
             <option value="전체 상권" selected>전체 상권 · 서울 12개역 한눈에 보기</option>
@@ -168,15 +168,12 @@
           <div class="w-7 h-7 rounded-lg vice-gradient-btn flex items-center justify-center text-white font-vice italic font-black text-sm shadow-[0_0_12px_rgba(255,42,133,0.6)]">P</div>
           <div class="flex items-center gap-1.5">
             <span class="font-vice italic font-black text-[15px] tracking-tight text-white">PIN CALL</span>
-            <span id="dbModeBadge" class="text-[9px] font-vice font-extrabold px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/35">VICE LIVE</span>
+            <span id="dbModeBadge" class="text-[9px] font-vice font-extrabold px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/35">LIVE TEAMS</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="pulseTraffic()" class="text-[10px] text-pink-200 hover:text-white bg-pink-500/20 px-2 py-1 rounded-lg border border-pink-400/35 font-bold">
-            ⚡ 펄스
-          </button>
-          <button onclick="resetDemoData()" class="text-[10px] text-purple-300/75 hover:text-white bg-white/5 px-2 py-1 rounded-lg border border-purple-400/15">
-            리셋
+          <button onclick="refreshFeed()" class="text-[10px] font-vice font-bold tracking-wider uppercase text-pink-200 hover:text-white bg-pink-500/20 px-2.5 py-1 rounded-lg border border-pink-400/35 active:scale-95 transition">
+            REFRESH
           </button>
         </div>
       </div>
@@ -214,9 +211,9 @@
 
     <!-- BOTTOM DOCK CTA -->
     <div class="absolute bottom-0 left-0 right-0 p-3.5 bg-gradient-to-t from-[#080412] via-[#0B0616]/95 to-transparent z-20">
-      <button onclick="openCreateModal()" class="w-full vice-gradient-btn text-white font-bold py-3.5 rounded-2xl text-[13px] shadow-[0_8px_28px_rgba(255,42,133,0.45)] flex items-center justify-center gap-1.5 transition active:scale-[0.98] border border-pink-300/30">
+      <button onclick="openCreateModal()" class="w-full vice-gradient-btn text-white font-vice font-black tracking-wider uppercase py-3.5 rounded-2xl text-[13px] shadow-[0_8px_28px_rgba(255,42,133,0.45)] flex items-center justify-center gap-1.5 transition active:scale-[0.98] border border-pink-300/30">
         <span class="text-base leading-none font-black">+</span>
-        <span>우리 팀 핀포인트 방 만들기</span>
+        <span>CREATE YOUR TEAM</span>
       </button>
     </div>
 
@@ -640,10 +637,15 @@
       renderAll();
     }
 
-    function pulseTraffic() {
-      tickLivelyMarket(true);
-      setTimeout(() => tickLivelyMarket(false), 320);
-      setTimeout(() => tickLivelyMarket(false), 640);
+    function refreshFeed() {
+      tickLivelyMarket(false);
+      setTimeout(() => tickLivelyMarket(false), 180);
+      if (supabaseClient) {
+        loadRealTeams();
+      } else {
+        renderAll();
+      }
+      showLiveToast('🔄 실시간 대기열이 새로고침되었습니다.');
     }
 
     function startLivelyLoop() {
@@ -655,7 +657,7 @@
 
     function updateModeBadge() {
       const badge = document.getElementById('dbModeBadge');
-      badge.textContent = supabaseClient ? 'DB LIVE' : 'VICE LIVE';
+      badge.textContent = 'LIVE TEAMS';
     }
 
     async function loadRealTeams() {
@@ -699,19 +701,6 @@
 
     function saveRealTeamsLocal() {
       localStorage.setItem('pincall_real_teams_v1', JSON.stringify(realTeams));
-    }
-
-    async function resetDemoData() {
-      dummyTeams = createInitialDummyTeams();
-      if (supabaseClient) {
-        await supabaseClient.from('teams').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-        await loadRealTeams();
-      } else {
-        realTeams = [];
-        saveRealTeamsLocal();
-      }
-      renderAll();
-      showLiveToast('🔄 전체 12개역 대기열이 리셋되었습니다.');
     }
 
     async function enterApp() {
@@ -781,7 +770,7 @@
         container.innerHTML = `
           <div class="text-center py-16 text-purple-300/60 text-xs">
             현재 선택한 조건의 대기 팀이 없습니다.<br/>
-            하단 버튼을 눌러 가장 먼저 방을 열어보세요!
+            하단 CREATE YOUR TEAM 버튼을 눌러 방을 열어보세요!
           </div>
         `;
         return;
