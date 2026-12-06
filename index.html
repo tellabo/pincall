@@ -744,7 +744,7 @@
       const unusedNames = stationPool.filter(n => !existingNamesInStation.has(n));
       const baseName = unusedNames.length > 0 ? pickRandom(unusedNames) : pickRandom(stationPool);
 
-      const name = `${baseName} (${ratio} vs ${ratio})`;
+      const name = `${baseName} (${ratio}:${ratio})`;
       const introPool = STATION_INTROS[station] || [`${station} 근처 분위기 좋은 곳에서 가볍게 한잔해요!`];
       const intro = pickRandom(introPool);
       const tags = pickRandom(DUMMY_TAGS_POOL);
@@ -919,7 +919,7 @@
           <div class="neon-card rounded-2xl p-3.5 space-y-2.5 border-fuchsia-400/25">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-300 border border-pink-400/35">여성 ${offer.ratio} vs ${offer.ratio}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-300 border border-pink-400/35">여성 ${offer.ratio}:${offer.ratio}</span>
                 <span class="text-[11px] text-pink-300 font-semibold">📍 ${offer.pin}</span>
               </div>
               <span class="text-[10px] text-purple-300/60">${formatTimeAgo(offer.createdAt)}</span>
@@ -1027,7 +1027,7 @@
         setTimeout(() => { added.isNew = false; }, 3500);
         if (showToastFlag) {
           const gText = added.gender === 'F' ? '여성' : '남성';
-          showLiveToast(`✨ [${added.pin}] ${gText} ${added.ratio} vs ${added.ratio} "${added.name.split(' (')[0]}" 오픈`);
+          showLiveToast(`✨ [${added.pin}] ${gText} ${added.ratio}:${added.ratio} "${added.name.split(' (')[0]}" 오픈`);
         }
       } else if (stationDummies.length > 0) {
         const removableCandidates = (fCount <= mCount + 2)
@@ -1248,7 +1248,7 @@
         const badgeStyle = isMale
           ? 'bg-violet-500/20 text-violet-300 border-violet-400/35'
           : 'bg-pink-500/20 text-pink-300 border-pink-400/35';
-        const genderLabel = isMale ? `남성 ${team.ratio} vs ${team.ratio}` : `여성 ${team.ratio} vs ${team.ratio}`;
+        const genderLabel = isMale ? `남성 ${team.ratio}:${team.ratio}` : `여성 ${team.ratio}:${team.ratio}`;
         const specSummary = team.members.map(m => {
           const shortBirth = String(m.birth).replace('년생', '');
           const shortHeight = String(m.spec1).replace('cm', '');
@@ -1290,7 +1290,7 @@
       if (!selectedTeam) return;
 
       document.getElementById('modalPinBadge').textContent = `📍 ${selectedTeam.pin}`;
-      document.getElementById('modalRatioBadge').textContent = `${selectedTeam.gender === 'M' ? '남성' : '여성'} ${selectedTeam.ratio} vs ${selectedTeam.ratio}`;
+      document.getElementById('modalRatioBadge').textContent = `${selectedTeam.gender === 'M' ? '남성' : '여성'} ${selectedTeam.ratio}:${selectedTeam.ratio}`;
       document.getElementById('modalTeamName').textContent = `"${selectedTeam.name}"`;
       document.getElementById('modalIntro').textContent = selectedTeam.intro;
 
@@ -1450,7 +1450,7 @@
 
       const fallbackBase = pickRandom(STATION_TEAM_NAMES[pin]?.[createGender] || [`${pin.replace('역', '')} 퇴근 크루`]);
       const cleanBaseName = rawName || fallbackBase;
-      const name = cleanBaseName.includes('vs') ? cleanBaseName : `${cleanBaseName} (${ratio} vs ${ratio})`;
+      const name = cleanBaseName.includes('vs') ? cleanBaseName : `${cleanBaseName} (${ratio}:${ratio})`;
       const intro = rawIntro || pickRandom(STATION_INTROS[pin] || [`${pin} 근처에서 가볍게 한잔해요!`]);
 
       const members = [];
