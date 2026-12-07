@@ -306,14 +306,18 @@
         <div id="modalTags" class="flex flex-wrap gap-1.5 mb-3.5"></div>
 
         <div class="mb-4">
-          <label class="block text-[11px] text-purple-300/80 mb-1.5 font-medium">보낼 제안 메시지 선택</label>
-          <select id="offerMessageSelect"
-            class="w-full bg-[#0D061A] border border-fuchsia-500/30 focus:border-pink-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
-            <option value="안녕하세요! 저희도 지금 역 근처인데 바로 뵙고 한잔할까요?">안녕하세요! 저희도 지금 역 근처인데 바로 뵙고 한잔할까요?</option>
-            <option value="분위기 너무 좋으시네요! 1차 와인·하이볼 가볍게 같이 하실래요?">분위기 너무 좋으시네요! 1차 와인·하이볼 가볍게 같이 하실래요?</option>
-            <option value="퇴근길에 딱 맞네요! 핀포인트 역 근처에서 10분 안에 뵐 수 있을까요?">퇴근길에 딱 맞네요! 핀포인트 역 근처에서 10분 안에 뵐 수 있을까요?</option>
-            <option value="매너 있게 즐겁게 대화 나누고 싶습니다. 핀콜 제안드려요!">매너 있게 즐겁게 대화 나누고 싶습니다. 핀콜 제안드려요!</option>
-          </select>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-[11px] text-purple-300/80 font-medium">보낼 제안 메시지</label>
+            <span class="text-[10px] text-pink-300/70">자유 입력 또는 추천 문구 탭</span>
+          </div>
+          <textarea id="offerMessageInput" rows="2" maxlength="120"
+            placeholder="상대 팀에게 보낼 첫 인사나 만남 제안을 자유롭게 입력하세요..."
+            class="w-full bg-[#0D061A] border border-fuchsia-500/35 focus:border-pink-400 rounded-xl px-3 py-2.5 text-xs text-white placeholder-purple-300/40 outline-none resize-none leading-relaxed transition"></textarea>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-1.5 pb-0.5">
+            <button type="button" onclick="setOfferQuickText('안녕하세요! 저희도 지금 역 근처인데 바로 뵙고 한잔할까요?')" class="whitespace-nowrap text-[10px] px-2.5 py-1 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-pink-200 border border-fuchsia-400/25 transition">바로 한잔할까요?</button>
+            <button type="button" onclick="setOfferQuickText('분위기 너무 좋으시네요! 1차 와인·하이볼 가볍게 같이 하실래요?')" class="whitespace-nowrap text-[10px] px-2.5 py-1 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-pink-200 border border-fuchsia-400/25 transition">1차 와인·하이볼 제안</button>
+            <button type="button" onclick="setOfferQuickText('퇴근길에 딱 맞네요! 역 근처에서 10분 안에 뵐 수 있을까요?')" class="whitespace-nowrap text-[10px] px-2.5 py-1 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-pink-200 border border-fuchsia-400/25 transition">10분 안에 조우</button>
+          </div>
         </div>
 
         <button onclick="acceptMatchFromModal()" class="w-full vice-gradient-btn text-white font-bold py-3.5 rounded-2xl text-xs shadow-[0_8px_25px_rgba(255,42,133,0.4)] flex items-center justify-center gap-1.5">
@@ -431,14 +435,20 @@
 
       <div id="chatMessages" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto no-scrollbar bg-[#090412]"></div>
 
-      <div class="shrink-0 p-3 bg-[#160B2B] border-t border-fuchsia-500/25 flex gap-1.5">
-        <select id="quickChatSelect" class="flex-1 min-w-0 bg-[#0D061A] border border-purple-400/25 rounded-xl px-2.5 py-2.5 text-xs text-white outline-none">
-          <option value="저희 지금 역 근처에 도착했어요!">저희 지금 역 근처에 도착했어요!</option>
-          <option value="5분 안에 도착합니다! 잠시만 기다려 주세요.">5분 안에 도착합니다! 잠시만 기다려 주세요.</option>
-          <option value="상단 [안심 통화]로 잠깐 목소리 듣고 위치 맞출까요?">상단 [안심 통화]로 잠깐 목소리 듣고 위치 맞출까요?</option>
-          <option value="근처 조용한 와인·하이볼 바 한 곳 알아뒀습니다!">근처 조용한 와인·하이볼 바 한 곳 알아뒀습니다!</option>
-        </select>
-        <button onclick="sendChatMessage()" class="vice-gradient-btn text-white font-bold px-3.5 py-2.5 rounded-xl text-xs whitespace-nowrap">전송</button>
+      <div class="shrink-0 bg-[#160B2B] border-t border-fuchsia-500/25 p-2.5 space-y-1.5">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="sendQuickChat('저희 지금 역 근처에 도착했어요!')" class="whitespace-nowrap text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-400/25 transition">역 근처 도착!</button>
+          <button type="button" onclick="sendQuickChat('5분 안에 도착합니다! 잠시만 기다려 주세요.')" class="whitespace-nowrap text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-400/25 transition">5분 내 도착</button>
+          <button type="button" onclick="sendQuickChat('상단 [안심 통화]로 잠깐 목소리 듣고 위치 맞출까요?')" class="whitespace-nowrap text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-400/25 transition">안심 통화 제안</button>
+          <button type="button" onclick="sendQuickChat('근처 조용한 와인·하이볼 바 한 곳 알아뒀습니다!')" class="whitespace-nowrap text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-400/25 transition">1차 장소 추천</button>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="chatTextInput" type="text" maxlength="160"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}"
+            placeholder="메시지를 자유롭게 입력하세요..."
+            class="flex-1 min-w-0 bg-[#0D061A] border border-purple-400/30 focus:border-pink-400 rounded-xl px-3 py-2.5 text-xs text-white placeholder-purple-300/40 outline-none transition" />
+          <button type="button" onclick="sendChatMessage()" class="vice-gradient-btn text-white font-bold px-3.5 py-2.5 rounded-xl text-xs whitespace-nowrap active:scale-95 transition">전송</button>
+        </div>
       </div>
     </div>
 
@@ -934,15 +944,21 @@
               “${offer.message}”
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-0.5">
-              <button onclick="rejectReceivedOffer('${offer.id}')"
-                class="py-2 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-purple-200/80 border border-purple-400/20 transition">
-                거절
-              </button>
-              <button onclick="acceptReceivedOffer('${offer.id}')"
-                class="py-2 rounded-xl text-[11px] font-bold vice-gradient-btn text-white shadow-[0_4px_15px_rgba(255,42,133,0.35)] transition">
-                수락 · 채팅방 입장
-              </button>
+            <div class="space-y-1.5 pt-0.5">
+              <input id="inboxReply_${offer.id}" type="text" maxlength="120"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();acceptReceivedOffer('${offer.id}');}"
+                placeholder="수락과 함께 보낼 첫 답장을 입력하세요 (미입력 시 기본 인사 전송)"
+                class="w-full bg-[#0D061A] border border-fuchsia-500/25 focus:border-pink-400 rounded-xl px-3 py-2 text-[11px] text-white placeholder-purple-300/40 outline-none transition" />
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="rejectReceivedOffer('${offer.id}')"
+                  class="py-2 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-purple-200/80 border border-purple-400/20 transition">
+                  거절
+                </button>
+                <button onclick="acceptReceivedOffer('${offer.id}')"
+                  class="py-2 rounded-xl text-[11px] font-bold vice-gradient-btn text-white shadow-[0_4px_15px_rgba(255,42,133,0.35)] transition">
+                  수락 · 채팅방 입장
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -958,6 +974,10 @@
     function acceptReceivedOffer(offerId) {
       const target = receivedOffers.find(o => String(o.id) === String(offerId));
       if (!target) return;
+      const replyInput = document.getElementById(`inboxReply_${offerId}`);
+      const customReply = replyInput ? replyInput.value.trim() : '';
+      const firstReply = customReply || '반갑습니다! 제안 보고 바로 수락했습니다. 지금 역 근처신가요?';
+
       receivedOffers = receivedOffers.filter(o => String(o.id) !== String(offerId));
       updateReceivedBadge();
       closeReceivedModal();
@@ -976,7 +996,7 @@
         </div>
       `;
       renderChatBubble(target.message, false, `${target.name} 대표`);
-      renderChatBubble('반갑습니다! 제안 보고 바로 수락했습니다. 지금 역 근처신가요?', true, '내 팀');
+      renderChatBubble(escapeHtml(firstReply), true, '내 팀');
 
       document.getElementById('chatRoomModal').classList.remove('hidden');
       startCountdown(1200);
@@ -1305,6 +1325,11 @@
         <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-fuchsia-500/15 text-pink-200 border border-fuchsia-400/20">${tag}</span>
       `).join('');
 
+      const offerInput = document.getElementById('offerMessageInput');
+      if (offerInput) {
+        offerInput.value = '';
+      }
+
       document.getElementById('detailModal').classList.remove('hidden');
     }
 
@@ -1523,9 +1548,28 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setOfferQuickText(text) {
+      const input = document.getElementById('offerMessageInput');
+      if (input) {
+        input.value = text;
+        input.focus();
+      }
+    }
+
     async function acceptMatchFromModal() {
       if (!selectedTeam) return;
-      const offerMsg = document.getElementById('offerMessageSelect').value;
+      const inputEl = document.getElementById('offerMessageInput');
+      const rawOffer = inputEl ? inputEl.value.trim() : '';
+      const offerMsg = rawOffer || `안녕하세요! 저희도 지금 ${selectedTeam.pin} 근처인데 바로 뵙고 한잔할까요?`;
       closeDetailModal();
 
       activeRoomId = `room_${selectedTeam.id}`;
@@ -1588,7 +1632,7 @@
           })
           .subscribe();
       } else {
-        renderChatBubble(offerMsg, true, '내 팀');
+        renderChatBubble(escapeHtml(offerMsg), true, '내 팀');
         renderChatBubble(`반갑습니다! 저희도 지금 ${selectedTeam.pin} 바로 근처예요. 상단 <b>[안심 통화]</b>로 잠깐 통화하고 정확한 위치 맞출까요? 😊`, false, `${selectedTeam.name} 대표`);
       }
 
@@ -1596,10 +1640,19 @@
       startCountdown(1200);
     }
 
+    async function sendQuickChat(text) {
+      const input = document.getElementById('chatTextInput');
+      if (input) {
+        input.value = text;
+      }
+      await sendChatMessage();
+    }
+
     async function sendChatMessage() {
-      const select = document.getElementById('quickChatSelect');
-      const text = select.value;
+      const input = document.getElementById('chatTextInput');
+      const text = input ? input.value.trim() : '';
       if (!text) return;
+      input.value = '';
 
       if (supabaseClient && activeRoomId && selectedTeam && selectedTeam.isReal) {
         await supabaseClient.from('chat_messages').insert({
@@ -1610,7 +1663,7 @@
         });
         return;
       }
-      renderChatBubble(text, true, '내 팀');
+      renderChatBubble(escapeHtml(text), true, '내 팀');
     }
 
     async function closeChatRoom() {
